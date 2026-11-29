@@ -366,6 +366,192 @@ function drawCape(g, pal, dir, state, f, cx) {
   }
 }
 
+/* ── heroine-only silhouette pass ─────────────────────────────────────── */
+function heroineSway(state, f) {
+  if (state === 'run') return [1, 2, 0, -1, -2, 0][f % 6];
+  if (state === 'walk') return [0, 1, 0, -1, 0, 1][f % 6];
+  if (state === 'idle') return [0, 0, 1, 0][f % 4];
+  return 0;
+}
+
+function drawHeroineHairBehind(g, pal, state, f, cx, side) {
+  const sway = heroineSway(state, f);
+  if (side) {
+    const hb = cx - side * 5;
+    p(g, hb - side * 3, 11, 3, 15, pal.hairDark);
+    p(g, hb - side * 2, 12, 2, 13, pal.hair);
+    p(g, hb - side * 2, 13, 1, 8, pal.hairLight);
+    p(g, hb - side * 4, 23 + Math.max(0, sway), 3, 5, pal.hairDark);
+    p(g, hb - side * 3, 24 + Math.max(0, sway), 2, 4, pal.hair);
+    p(g, hb - side * 3, 25 + Math.max(0, sway), 1, 2, pal.hairMid || pal.hair);
+    p(g, hb - side * 2, 10, 2, 2, pal.cloak);
+    p(g, hb - side * 2, 10, 1, 1, pal.cloakLight);
+    p(g, hb - side * 1, 11, 2, 1, pal.cloakDark);
+  } else {
+    p(g, cx - 10, 13, 2, 13, pal.hairDark);
+    p(g, cx + 8, 13, 2, 13, pal.hairDark);
+    p(g, cx - 10, 14, 1, 10, pal.hairLight);
+    p(g, cx + 9, 14, 1, 9, pal.hairDark);
+    p(g, cx - 11 + sway, 24, 3, 5, pal.hairDark);
+    p(g, cx + 8 + sway, 24, 3, 5, pal.hairDark);
+    p(g, cx - 10 + sway, 25, 2, 4, pal.hair);
+    p(g, cx + 8 + sway, 25, 2, 4, pal.hair);
+    p(g, cx - 10 + sway, 26, 1, 2, pal.hairLight);
+    p(g, cx + 9 + sway, 26, 1, 2, pal.hairLight);
+  }
+}
+
+function drawHeroineBackHair(g, pal, state, f, cx) {
+  const sway = heroineSway(state, f);
+  const tip = Math.sign(sway);
+  // long braided ponytail over the cloak
+  p(g, cx - 3, 17, 6, 14, pal.hairDark);
+  p(g, cx - 2, 18, 4, 13, pal.hair);
+  p(g, cx - 1, 19, 2, 11, pal.hairLight);
+  p(g, cx + 1, 19, 1, 9, pal.hairMid || pal.hair);
+  p(g, cx - 1, 21, 2, 1, pal.hairDark);
+  p(g, cx - 1, 24, 2, 1, pal.hairDark);
+  p(g, cx - 1, 27, 2, 1, pal.hairDark);
+  p(g, cx - 2 + tip, 29, 4, 1, pal.goldDark);
+  p(g, cx - 1 + tip, 29, 2, 1, pal.goldLight);
+  p(g, cx - 2 + tip, 30, 4, 2, pal.hairDark);
+  p(g, cx - 1 + tip, 31, 3, 1, pal.hair);
+  p(g, cx + tip, 31, 1, 1, pal.hairLight);
+  // ribbon bow at the nape
+  p(g, cx - 4, 16, 3, 2, pal.cloakDark);
+  p(g, cx + 2, 16, 3, 2, pal.cloakDark);
+  p(g, cx - 3, 16, 2, 1, pal.cloak);
+  p(g, cx + 2, 16, 2, 1, pal.cloak);
+  p(g, cx - 1, 16, 2, 2, pal.cloakLight);
+  p(g, cx - 1, 18, 1, 2, pal.cloak);
+  p(g, cx + 1, 18, 1, 2, pal.cloakDark);
+  p(g, cx - 1, 17, 1, 1, pal.goldLight);
+}
+
+function drawHeroineBody(g, pal, state, f, cx, side, back) {
+  const sway = heroineSway(state, f);
+  const goldD = pal.goldDark || shade(pal.gold, -0.28);
+  if (!back) {
+    // fitted bodice with a soft sweetheart neckline
+    p(g, cx - 4, 21, 1, 5, pal.tunicLight);
+    p(g, cx + 3, 21, 1, 5, pal.tunicShade);
+    p(g, cx - 3, 21, 6, 1, pal.skinShade);
+    p(g, cx - 2, 21, 1, 1, pal.skinLight);
+    p(g, cx + 1, 21, 1, 1, pal.skinLight);
+    p(g, cx - 1, 22, 2, 1, pal.goldDark);
+    p(g, cx - 1, 24, 3, 1, pal.goldDark);
+    p(g, cx, 25, 1, 1, pal.goldLight);
+    p(g, cx - 1, 26, 3, 1, pal.goldDark);
+    p(g, cx - 5, 26, 1, 2, pal.tunicShade);
+    p(g, cx + 4, 26, 1, 2, pal.tunicShade);
+  }
+  // flared skirt with a gold hem
+  const hem = back ? 34 : 35;
+  poly(g, [[cx - 5, 29], [cx + 5, 29], [cx + 7, hem - 1], [cx + 4 + sway, hem], [cx - 4 + sway, hem], [cx - 7, hem - 1]], pal.outline);
+  poly(g, [[cx - 4, 29], [cx + 4, 29], [cx + 6, hem - 2], [cx + 3 + sway, hem - 1], [cx - 3 + sway, hem - 1], [cx - 6, hem - 2]], pal.tunicShade);
+  poly(g, [[cx - 3, 29], [cx + 3, 29], [cx + 4, hem - 3], [cx + 2 + sway, hem - 2], [cx - 2 + sway, hem - 2], [cx - 4, hem - 3]], pal.tunic);
+  p(g, cx - 6, hem - 2, 1, 2, pal.tunicLight);
+  p(g, cx + 5, hem - 2, 1, 2, pal.tunicShade);
+  p(g, cx - 5, hem - 1, 2, 1, pal.goldDark);
+  p(g, cx + 3, hem - 1, 2, 1, pal.goldDark);
+  p(g, cx - 4, hem - 1, 2, 1, pal.goldLight);
+  p(g, cx + 2, hem - 1, 2, 1, pal.goldLight);
+  if (!back) {
+    // keep the belt and buckle readable over the new skirt
+    p(g, cx - 5, 28, 10, 2, pal.leatherDark);
+    p(g, cx - 5, 28, 10, 1, pal.leather);
+    p(g, cx - 1, 28, 3, 2, pal.gold);
+    p(g, cx, 28, 1, 2, goldD);
+  }
+  // slimmer legs and cuffed boots
+  if (!side) {
+    p(g, cx - 5, 32, 1, 8, pal.outline);
+    p(g, cx + 5, 32, 1, 8, pal.outline);
+    p(g, cx - 4, 36, 4, 1, shade(pal.leather, 0.22));
+    p(g, cx + 1, 36, 4, 1, shade(pal.leather, 0.22));
+    p(g, cx - 5, 40, 1, 5, pal.outline);
+    p(g, cx + 5, 40, 1, 5, pal.outline);
+    p(g, cx - 4, 41, 4, 1, shade(pal.boots, 0.28));
+    p(g, cx + 1, 41, 4, 1, shade(pal.boots, 0.28));
+  } else {
+    p(g, cx - 4, 36, 3, 1, shade(pal.leather, 0.22));
+    p(g, cx + 2, 36, 3, 1, shade(pal.leather, 0.22));
+  }
+}
+
+function drawHeroineBackSkirt(g, pal, state, f, cx) {
+  const sway = heroineSway(state, f);
+  poly(g, [[cx - 6, 32], [cx + 6, 32], [cx + 7, 34], [cx + 4 + sway, 35], [cx - 4 + sway, 35], [cx - 7, 34]], pal.outline);
+  poly(g, [[cx - 5, 32], [cx + 5, 32], [cx + 6, 33], [cx + 3 + sway, 34], [cx - 3 + sway, 34], [cx - 6, 33]], pal.tunicShade);
+  p(g, cx - 4, 34, 2, 1, pal.goldDark);
+  p(g, cx + 2, 34, 2, 1, pal.goldDark);
+  p(g, cx - 3, 34, 1, 1, pal.goldLight);
+  p(g, cx + 2, 34, 1, 1, pal.goldLight);
+}
+
+function drawHeroineFace(g, pal, state, f, cx, side) {
+  const hx = cx + (side ? side : 0);
+  const hy = 7;
+  const lip = pal.lip || pal.mouth;
+  const blush = pal.blush || '#e7948f';
+  if (side) {
+    const ex = hx + side * 1;
+    p(g, ex + (side > 0 ? 1 : 0), hy + 5, 1, 1, pal.hairDark);
+    p(g, ex, hy + 8, 2, 1, shade(pal.skin, -0.2));
+    p(g, hx + side * 3, hy + 10, 2, 1, lip);
+    p(g, hx + side * 3, hy + 10, 1, 1, shade(lip, 0.28));
+    p(g, hx + side * 2, hy + 9, 1, 1, shade(blush, 0.22));
+    // profile nose, jaw and lash
+    p(g, hx + side * 4, hy + 8, 1, 2, shade(pal.skin, -0.22));
+    p(g, hx + side * 4, hy + 8, 1, 1, pal.skinLight);
+    p(g, hx + side * 3, hy + 11, 2, 1, shade(pal.skin, -0.2));
+    p(g, hx + side * 2, hy + 5, 1, 1, pal.hairDark);
+    p(g, hx - side * 5, hy + 8, 1, 2, pal.gold);
+    p(g, hx - side * 5, hy + 9, 1, 1, pal.goldLight);
+    // ribbon at the back of the head
+    p(g, hx - side * 6, hy + 2, 2, 2, pal.cloak);
+    p(g, hx - side * 7, hy + 2, 2, 2, pal.cloakDark);
+    p(g, hx - side * 6, hy + 3, 2, 1, pal.cloakLight);
+  } else {
+    // longer lashes and soft eyeliner
+    p(g, hx - 5, hy + 6, 1, 1, pal.hairDark);
+    p(g, hx + 4, hy + 6, 1, 1, pal.hairDark);
+    p(g, hx - 5, hy + 5, 1, 1, pal.hairDark);
+    p(g, hx + 4, hy + 5, 1, 1, pal.hairDark);
+    p(g, hx - 4, hy + 8, 1, 1, shade(pal.skin, -0.22));
+    p(g, hx + 3, hy + 8, 1, 1, shade(pal.skin, -0.22));
+    // rose lips
+    p(g, hx - 1, hy + 10, 3, 1, lip);
+    p(g, hx, hy + 11, 1, 1, shade(lip, 0.18));
+    p(g, hx, hy + 10, 1, 1, shade(lip, 0.3));
+    // blush and gold earrings
+    p(g, hx - 5, hy + 9, 2, 1, blush);
+    p(g, hx + 3, hy + 9, 2, 1, blush);
+    p(g, hx - 4, hy + 9, 1, 1, shade(blush, 0.3));
+    p(g, hx + 3, hy + 9, 1, 1, shade(blush, 0.3));
+    p(g, hx - 6, hy + 8, 1, 2, pal.gold);
+    p(g, hx + 5, hy + 8, 1, 2, pal.gold);
+    p(g, hx - 6, hy + 9, 1, 1, pal.goldLight);
+    p(g, hx + 5, hy + 9, 1, 1, pal.goldLight);
+    // side-swept fringe
+    p(g, hx - 6, hy + 2, 3, 2, pal.hairMid || pal.hair);
+    p(g, hx - 6, hy + 2, 1, 1, pal.hairLight);
+    p(g, hx + 4, hy + 2, 3, 3, pal.hair);
+    p(g, hx + 5, hy + 3, 1, 2, pal.hairLight);
+    // loose lock falling over the shoulder
+    p(g, hx - 7, hy + 6, 1, 11, pal.hairDark);
+    p(g, hx - 6, hy + 7, 1, 10, pal.hair);
+    p(g, hx - 6, hy + 8, 1, 4, pal.hairLight);
+    p(g, hx - 7, hy + 14, 1, 1, pal.hairMid || pal.hair);
+    // ribbon bow at the left temple
+    p(g, hx - 8, hy + 2, 2, 2, pal.cloak);
+    p(g, hx - 6, hy + 2, 2, 2, pal.cloakDark);
+    p(g, hx - 7, hy + 2, 1, 2, pal.cloakLight);
+    p(g, hx - 7, hy + 4, 1, 1, pal.cloak);
+    p(g, hx - 7, hy + 3, 1, 1, pal.goldLight);
+  }
+}
+
 function drawCharFrame(g, dir, state, f, pal, opt = {}) {
   const side = dir.includes('E') ? 1 : dir.includes('W') ? -1 : 0;
   const back = dir === 'N' || dir === 'NE' || dir === 'NW';
@@ -390,6 +576,7 @@ function drawCharFrame(g, dir, state, f, pal, opt = {}) {
   g.translate(lean, -bob);
 
   drawCape(g, pal, dir, state, f, cx);
+  if (pal.feminine && !back) drawHeroineHairBehind(g, pal, state, f, cx, side);
 
   /* long hair falling behind the body */
   if (longHair && !back) {
@@ -524,6 +711,7 @@ function drawCharFrame(g, dir, state, f, pal, opt = {}) {
     p(g, cx - 5, 33, 2, 2, pal.tunicShade);
     p(g, cx + 3, 33, 2, 2, pal.tunicShade);
   }
+  if (pal.feminine) drawHeroineBody(g, pal, state, f, cx, side, back);
 
   /* shoulder guards */
   if (opt.pauldrons) {
@@ -579,6 +767,7 @@ function drawCharFrame(g, dir, state, f, pal, opt = {}) {
     p(g, cx - 3, 22, 2, 9, pal.cloakLight);
     p(g, cx + 2, 22, 1, 9, pal.cloakDark);
     p(g, cx - 1, 20, 2, 2, pal.gold);
+    if (pal.feminine) drawHeroineBackSkirt(g, pal, state, f, cx);
   }
 
   /* arms */
@@ -754,6 +943,8 @@ function drawCharFrame(g, dir, state, f, pal, opt = {}) {
     p(g, hx + 5, hy + 5, 1, 3, pal.hairDark);
     p(g, hx + 4, hy + 7, 1, 2, hairMid);
 
+    if (pal.feminine) drawHeroineFace(g, pal, state, f, cx, side);
+
     if (opt.hat) {
       p(g, hx - 9, hy + 2, 18, 2, pal.leatherDark);
       p(g, hx - 8, hy + 1, 16, 1, pal.leather);
@@ -810,6 +1001,7 @@ function drawCharFrame(g, dir, state, f, pal, opt = {}) {
     p(g, hx - 1, hy + 12, 3, 6, hairMid);
     p(g, hx, hy + 13, 1, 4, pal.hairLight);
     p(g, hx - 1, hy + 17, 3, 1, pal.gold);
+    if (pal.feminine) drawHeroineBackHair(g, pal, state, f, cx);
   }
 
   /* staff or sword */
@@ -896,7 +1088,24 @@ function buildHeroSprites() {
   const opt = hero.role === 'Maga'
     ? { staff: true }
     : { weapon: true, pauldrons: hero.role === 'Guardiana' };
-  heroSprites = buildCharacter(makePalette(hero.role, hero.color), opt);
+  const pal = makePalette(hero.role, hero.color);
+  pal.feminine = true;
+  pal.lip = '#c05f70';
+  pal.blush = '#ef9a9c';
+  if (hero.role === 'Maga') {
+    pal.hair = '#d6c9e2'; pal.hairLight = '#f5efff';
+    pal.hairMid = '#b9aac9'; pal.hairDark = '#84769a';
+    pal.iris = '#8f6bc4';
+  } else if (hero.role === 'Exploradora') {
+    pal.hair = '#7f4a2c'; pal.hairLight = '#c98a55';
+    pal.hairMid = '#a3663e'; pal.hairDark = '#4a2a1c';
+    pal.iris = '#b97a3a';
+  } else {
+    pal.hair = '#6f3f2b'; pal.hairLight = '#b9794f';
+    pal.hairMid = '#8f5438'; pal.hairDark = '#3e211b';
+    pal.iris = '#5f9a63';
+  }
+  heroSprites = buildCharacter(pal, opt);
 }
 
 /* ── environment textures ──────────────────────────────────────────────── */
@@ -3585,6 +3794,7 @@ function boot() {
 
   window.__luminaDebug = {
     treeTile, pathTile, hero, npc, npc2, townNpcs, chest, chest2, gate, shrine, mobs, boss, echoBoss, cam,
+    heroSprites: () => heroSprites,
     interact, attack, hitTarget, changeMode, saveGame, loadGame,
     progress: () => ({ quest, dungeonDone, chestOpen, chest2Open, mode }),
     nodes: () => questNodes,
